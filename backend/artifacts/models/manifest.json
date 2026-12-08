@@ -1,0 +1,157 @@
+{
+  "status": "trained",
+  "trained_at": "2026-12-08T17:29:04.738290+00:00",
+  "dataset_counts": {
+    "train_sensor_rows": 19200,
+    "val_sensor_rows": 7680,
+    "test_sensor_rows": 7680,
+    "train_forecast_rows": 5520,
+    "test_forecast_rows": 2208
+  },
+  "versions": {
+    "expected_range": "RandomForestRegressor-v1",
+    "sensor_validity": "RandomForest-v1",
+    "soil_moisture_forecast": "PyTorch_GRU-v1"
+  },
+  "metrics": {
+    "expected_range": {
+      "selected_model": "RandomForestRegressor",
+      "calibrated_q90_half_width": 1.2387,
+      "candidates": {
+        "LinearRegression": {
+          "mae": 0.4756,
+          "rmse": 1.0543,
+          "r2": 0.9921,
+          "interval_coverage": 0.8846,
+          "avg_interval_width": 1.6
+        },
+        "RandomForestRegressor": {
+          "mae": 0.3138,
+          "rmse": 0.4899,
+          "r2": 0.9983,
+          "interval_coverage": 0.9791,
+          "avg_interval_width": 2.4774
+        },
+        "GradientBoostingRegressor": {
+          "mae": 0.3311,
+          "rmse": 0.4963,
+          "r2": 0.9982,
+          "interval_coverage": 0.9521,
+          "avg_interval_width": 1.7236
+        }
+      }
+    },
+    "sensor_validity": {
+      "selected_model": "RandomForest",
+      "candidates": {
+        "LogisticRegression": {
+          "accuracy": 0.9951,
+          "precision_fault": 0.8125,
+          "recall_fault": 0.7386,
+          "f1_fault": 0.7738,
+          "fpr": 0.002,
+          "fnr": 0.2614,
+          "confusion_matrix": {
+            "tp": 65,
+            "fp": 15,
+            "tn": 7577,
+            "fn": 23
+          }
+        },
+        "DecisionTree": {
+          "accuracy": 0.9971,
+          "precision_fault": 1.0,
+          "recall_fault": 0.75,
+          "f1_fault": 0.8571,
+          "fpr": 0.0,
+          "fnr": 0.25,
+          "confusion_matrix": {
+            "tp": 66,
+            "fp": 0,
+            "tn": 7592,
+            "fn": 22
+          }
+        },
+        "RandomForest": {
+          "accuracy": 0.9975,
+          "precision_fault": 1.0,
+          "recall_fault": 0.7841,
+          "f1_fault": 0.879,
+          "fpr": 0.0,
+          "fnr": 0.2159,
+          "confusion_matrix": {
+            "tp": 69,
+            "fp": 0,
+            "tn": 7592,
+            "fn": 19
+          }
+        },
+        "GradientBoosting": {
+          "accuracy": 0.9971,
+          "precision_fault": 1.0,
+          "recall_fault": 0.75,
+          "f1_fault": 0.8571,
+          "fpr": 0.0,
+          "fnr": 0.25,
+          "confusion_matrix": {
+            "tp": 66,
+            "fp": 0,
+            "tn": 7592,
+            "fn": 22
+          }
+        },
+        "IsolationForest": {
+          "accuracy": 0.8365,
+          "precision_fault": 0.0416,
+          "recall_fault": 0.6023,
+          "f1_fault": 0.0778,
+          "fpr": 0.1608,
+          "fnr": 0.3977,
+          "confusion_matrix": {
+            "tp": 53,
+            "fp": 1221,
+            "tn": 6371,
+            "fn": 35
+          }
+        }
+      }
+    },
+    "soil_moisture_forecast": {
+      "selected_model": "PyTorch_GRU",
+      "deployed_rmse": 0.0025674741771198016,
+      "gru_rmse": 0.00257,
+      "candidates": {
+        "PersistenceBaseline": {
+          "mae": 0.00422,
+          "rmse": 0.009,
+          "r2": 0.8972
+        },
+        "LinearRegression": {
+          "mae": 0.00343,
+          "rmse": 0.00437,
+          "r2": 0.9758
+        },
+        "RandomForestRegressor": {
+          "mae": 0.00576,
+          "rmse": 0.00794,
+          "r2": 0.9199
+        },
+        "GradientBoostingRegressor": {
+          "mae": 0.00429,
+          "rmse": 0.00668,
+          "r2": 0.9434
+        },
+        "GradientBoosting_WithoutWeather": {
+          "mae": 0.00869,
+          "rmse": 0.01146,
+          "r2": 0.8333
+        },
+        "PyTorch_GRU": {
+          "mae": 0.00172,
+          "rmse": 0.00257,
+          "r2": 0.9916
+        }
+      }
+    }
+  }
+}

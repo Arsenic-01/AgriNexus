@@ -1,0 +1,22 @@
+# Apollo AgriNexus Backend Dependencies (Latest Stable Compatible Releases)
+# Install PyTorch CPU build with:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+PyJWT==2.15.1
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.15.0
+matplotlib==3.11.2
+joblib==1.6.0
+httpx==0.29.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+psycopg[binary]==3.3.9
+pip-audit==2.10.1

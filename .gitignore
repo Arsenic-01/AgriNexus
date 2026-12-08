@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+turbo/
+
+# Environment & Local Data
+.env
+.env.local
+.env.*.local
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated ML / Report outputs (keep directory markers)
+backend/artifacts/models/*.pkl
+backend/artifacts/models/*.pt
+backend/artifacts/reports/*.png
+backend/artifacts/reports/*.pdf
+backend/datasets/generated/*.csv
+backend/datasets/generated/*.parquet
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

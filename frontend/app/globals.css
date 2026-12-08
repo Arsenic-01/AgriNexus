@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-agri-50: #f3f7f2;
+  --color-agri-100: #e2ede0;
+  --color-agri-200: #c6dbc2;
+  --color-agri-500: #3f7a44;
+  --color-agri-600: #2e6333;
+  --color-agri-700: #244f28;
+  --color-agri-800: #1c3d20;
+  --color-agri-900: #142d17;
+  --color-earth-50: #f7f5f2;
+  --color-earth-100: #ece7df;
+  --color-earth-200: #d8cfc1;
+  --color-earth-600: #7a5c3e;
+  --color-earth-700: #5f452d;
+}
+
+:root {
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --surface-muted: #eff2ec;
+  --border: #d8dfd4;
+  --text: #172118;
+  --text-muted: #526254;
+}
+
+.dark {
+  --bg: #0f1410;
+  --surface: #161d17;
+  --surface-muted: #1e2720;
+  --border: #2c392e;
+  --text: #e8efe9;
+  --text-muted: #98a89a;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.panel-muted {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
