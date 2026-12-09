@@ -5,7 +5,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { AlertBanner } from '@/components/ui/AlertBanner';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { apiFetch } from '@/lib/api';
+import { formatAlgorithm } from '@/lib/formatters';
 import { useAuthStore } from '@/stores/authStore';
 import type { SimulationJob } from '@/types/agrinexus';
 
@@ -90,153 +94,149 @@ export default function JobsPage() {
         <div>
           <h1 className="text-lg font-semibold">Simulation Jobs</h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Independent, checkpointed agricultural simulation experiments — rename, duplicate, or delete runs
+            Manage, run, duplicate, and inspect irrigation simulation experiments
           </p>
         </div>
         <Link
           href="/jobs/new"
           className="flex items-center gap-1.5 rounded bg-agri-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-agri-700"
         >
-          <Plus className="h-3.5 w-3.5" /> Configure New Job
+          <Plus className="h-3.5 w-3.5" /> New Simulation Job
         </Link>
       </div>
 
-      {error && (
-        <div className="rounded border border-red-400 bg-red-50 dark:bg-red-950/30 px-3 py-2 text-xs text-red-700 dark:text-red-300">
-          {error}
-        </div>
-      )}
-      {feedback && (
-        <div className="rounded border border-agri-500 bg-agri-50 dark:bg-agri-900/30 px-3 py-2 text-xs text-agri-700 dark:text-agri-200">
-          {feedback}
-        </div>
-      )}
+      {error && <AlertBanner variant="error">{error}</AlertBanner>}
+      {feedback && <AlertBanner variant="success">{feedback}</AlertBanner>}
 
-      <div className="panel p-4">
-        {isLoading ? (
-          <div className="text-xs text-[var(--text-muted)]">Loading simulation jobs...</div>
-        ) : jobs.length === 0 ? (
-          <div className="py-8 text-center text-xs text-[var(--text-muted)] space-y-2">
-            <div>No simulation jobs yet. Click &quot;Configure New Job&quot; to run a 7-day simulation.</div>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border)] text-left text-[var(--text-muted)]">
-                  <th className="py-2 pr-3">Job Name</th>
-                  <th className="py-2 pr-3">Algorithm</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3">Research Outcome</th>
-                  <th className="py-2 pr-3">Duration / Tick</th>
-                  <th className="py-2 pr-3">Water Budget</th>
-                  <th className="py-2 pr-3">Progress</th>
-                  <th className="py-2">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {jobs.map((job) => {
-                  const isEditing = editingId === job.id;
-                  const isBusy = busyId === job.id;
-                  return (
-                    <tr key={job.id} className="border-b border-[var(--border)] last:border-0">
-                      <td className="py-2.5 pr-3 font-medium">
-                        {isEditing ? (
-                          <div className="flex items-center gap-1">
-                            <input
-                              type="text"
-                              value={editName}
-                              onChange={(e) => setEditName(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') handleSaveRename(job.id);
-                                if (e.key === 'Escape') setEditingId(null);
-                              }}
-                              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs w-48"
-                              autoFocus
-                            />
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleSaveRename(job.id)}
-                              title="Save name"
-                              className="rounded bg-agri-600 p-1 text-white hover:bg-agri-700"
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingId(null)}
-                              title="Cancel rename"
-                              className="rounded border border-[var(--border)] p-1 hover:bg-[var(--surface-muted)]"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        ) : (
-                          <Link
-                            href={`/jobs/${job.id}`}
-                            onClick={() => setActiveJobId(job.id)}
-                            className="text-agri-600 hover:underline"
-                          >
-                            {job.name}
-                          </Link>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-3">{job.algorithm}</td>
-                      <td className="py-2.5 pr-3 font-medium">{job.status}</td>
-                      <td className="py-2.5 pr-3">{job.research_outcome}</td>
-                      <td className="py-2.5 pr-3">{job.duration_days}d ({job.tick_minutes}m)</td>
-                      <td className="py-2.5 pr-3">{job.initial_water_budget_l} L</td>
-                      <td className="py-2.5 pr-3">{job.current_tick}/{job.total_ticks}</td>
-                      <td className="py-2.5">
-                        <div className="flex items-center gap-1.5">
-                          <Link
-                            href={`/jobs/${job.id}`}
-                            onClick={() => setActiveJobId(job.id)}
-                            className="rounded border border-[var(--border)] px-2 py-1 hover:bg-[var(--surface-muted)]"
-                          >
-                            Open
-                          </Link>
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => {
-                              setEditingId(job.id);
-                              setEditName(job.name);
+      {isLoading ? (
+        <div className="panel p-6 text-xs text-[var(--text-muted)]">Loading simulation jobs...</div>
+      ) : jobs.length === 0 ? (
+        <EmptyState
+          title="No simulation jobs yet"
+          description="Create your first multi-field simulation experiment to evaluate sensor reliability, allocations, and water ledger reconciliation."
+          actionLabel="New Simulation Job"
+          actionHref="/jobs/new"
+        />
+      ) : (
+        <div className="panel p-4 overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-[var(--border)] text-left text-[var(--text-muted)]">
+                <th className="py-2 pr-3">Job Name</th>
+                <th className="py-2 pr-3">Strategy</th>
+                <th className="py-2 pr-3">Status</th>
+                <th className="py-2 pr-3">Research Outcome</th>
+                <th className="py-2 pr-3">Duration / Tick</th>
+                <th className="py-2 pr-3">Water Budget</th>
+                <th className="py-2 pr-3">Progress</th>
+                <th className="py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jobs.map((job) => {
+                const isEditing = editingId === job.id;
+                const isBusy = busyId === job.id;
+                return (
+                  <tr key={job.id} className="border-b border-[var(--border)] last:border-0">
+                    <td className="py-2.5 pr-3 font-medium">
+                      {isEditing ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="text"
+                            aria-label="Edit job name"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSaveRename(job.id);
+                              if (e.key === 'Escape') setEditingId(null);
                             }}
-                            title="Rename job"
-                            className="flex items-center gap-1 rounded border border-[var(--border)] px-2 py-1 hover:bg-[var(--surface-muted)]"
-                          >
-                            <Pencil className="h-3 w-3" /> Edit
-                          </button>
+                            className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs w-48"
+                            autoFocus
+                          />
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleDuplicate(job.id)}
-                            title="Duplicate job"
-                            className="flex items-center gap-1 rounded border border-[var(--border)] px-2 py-1 hover:bg-[var(--surface-muted)]"
+                            onClick={() => handleSaveRename(job.id)}
+                            aria-label="Save name"
+                            title="Save name"
+                            className="rounded bg-agri-600 p-1 text-white hover:bg-agri-700"
                           >
-                            <Copy className="h-3 w-3" /> Duplicate
+                            <Check className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"
-                            disabled={isBusy}
-                            onClick={() => handleDelete(job)}
-                            title="Delete job"
-                            className="flex items-center gap-1 rounded border border-red-400/70 px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                            onClick={() => setEditingId(null)}
+                            aria-label="Cancel rename"
+                            title="Cancel rename"
+                            className="rounded border border-[var(--border)] p-1 hover:bg-[var(--surface-muted)]"
                           >
-                            <Trash2 className="h-3 w-3" /> Delete
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                      ) : (
+                        <Link
+                          href={`/jobs/${job.id}`}
+                          onClick={() => setActiveJobId(job.id)}
+                          className="text-agri-600 hover:underline"
+                        >
+                          {job.name}
+                        </Link>
+                      )}
+                    </td>
+                    <td className="py-2.5 pr-3 text-[var(--text-muted)]">{formatAlgorithm(job.algorithm)}</td>
+                    <td className="py-2.5 pr-3"><StatusBadge status={job.status} /></td>
+                    <td className="py-2.5 pr-3"><StatusBadge status={job.research_outcome} /></td>
+                    <td className="py-2.5 pr-3 tabular-nums">{job.duration_days}d ({job.tick_minutes}m)</td>
+                    <td className="py-2.5 pr-3 tabular-nums">{job.initial_water_budget_l} L</td>
+                    <td className="py-2.5 pr-3 tabular-nums">{job.current_tick}/{job.total_ticks}</td>
+                    <td className="py-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/jobs/${job.id}`}
+                          onClick={() => setActiveJobId(job.id)}
+                          className="rounded border border-[var(--border)] px-2 py-1 hover:bg-[var(--surface-muted)]"
+                        >
+                          Open
+                        </Link>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => {
+                            setEditingId(job.id);
+                            setEditName(job.name);
+                          }}
+                          title="Rename job"
+                          className="flex items-center gap-1 rounded border border-[var(--border)] px-2 py-1 hover:bg-[var(--surface-muted)]"
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDuplicate(job.id)}
+                          title="Duplicate job"
+                          className="flex items-center gap-1 rounded border border-[var(--border)] px-2 py-1 hover:bg-[var(--surface-muted)]"
+                        >
+                          <Copy className="h-3 w-3" /> Duplicate
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDelete(job)}
+                          title="Delete job"
+                          className="flex items-center gap-1 rounded border border-red-400/70 px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        >
+                          <Trash2 className="h-3 w-3" /> Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

@@ -1432,11 +1432,11 @@ export function FarmTwin3D({ state }: Props) {
 
       {/* 3D Canvas + Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 min-w-0">
-        <div className="lg:col-span-3 panel min-w-0 overflow-hidden h-[520px] w-full relative">
+        <div className="lg:col-span-3 panel min-w-0 overflow-hidden h-[360px] sm:h-[460px] lg:h-[520px] w-full relative">
           <div ref={mountRef} className="h-full w-full" />
         </div>
 
-        <div className="panel min-w-0 p-4 space-y-3 text-xs overflow-y-auto max-h-[520px]">
+        <div className="panel min-w-0 p-4 space-y-3 text-xs overflow-y-auto max-h-[420px] lg:max-h-[520px]">
           <div className="border-b border-[var(--border)] pb-2 font-semibold">
             Digital Twin Inspector
           </div>

@@ -582,7 +582,14 @@ export function FarmSpatialEditor({ bundle, onSaved }: Props) {
                     stroke={isSelected ? '#ffffff' : '#93c5fd'}
                     strokeWidth={isSelected ? 0.7 : 0.35}
                   />
-                  <text x={t.x_m} y={t.y_m - 4.8} fontSize="2.3" textAnchor="middle" fill="#60a5fa" pointerEvents="none">
+                  <text
+                    x={t.x_m < 14 ? 1.5 : t.x_m}
+                    y={t.y_m - 4.8}
+                    fontSize="2.1"
+                    textAnchor={t.x_m < 14 ? 'start' : 'middle'}
+                    fill="#2563eb"
+                    pointerEvents="none"
+                  >
                     {t.name}
                   </text>
                 </g>
@@ -651,7 +658,18 @@ export function FarmSpatialEditor({ bundle, onSaved }: Props) {
                     stroke={isSelected ? '#ffffff' : '#1e293b'}
                     strokeWidth={isSelected ? 0.45 : 0.2}
                   />
-                  <text x={s.x_m} y={s.y_m - 1.9} fontSize="1.9" textAnchor="middle" fill="currentColor" pointerEvents="none">
+                  <text
+                    x={s.x_m}
+                    y={
+                      s.sensor_type === 'water_flow' || s.sensor_type === 'tank_level'
+                        ? s.y_m + 3.8
+                        : s.y_m - 1.9
+                    }
+                    fontSize="1.85"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    pointerEvents="none"
+                  >
                     {s.name}
                   </text>
                 </g>

@@ -7,8 +7,17 @@ import { AppShell } from '@/components/AppShell';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Apollo AgriNexus — Digital Twin & Water Ledger',
-  description: 'Reliability-Aware Multi-Field Irrigation Decision Support System',
+  title: {
+    default: 'Apollo AgriNexus',
+    template: '%s — Apollo AgriNexus',
+  },
+  description:
+    'Multi-field irrigation digital twin, sensor reliability telemetry, and water ledger management.',
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+    apple: '/brand/apollo-agrinexus-app-icon.svg',
+  },
 };
 
 export default function RootLayout({

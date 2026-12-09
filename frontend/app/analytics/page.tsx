@@ -13,7 +13,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { AlertBanner } from '@/components/ui/AlertBanner';
 import { apiFetch } from '@/lib/api';
+import { formatAlgorithm } from '@/lib/formatters';
 import type { Farm } from '@/types/agrinexus';
 
 interface ScenarioDef {
@@ -49,6 +51,7 @@ export default function AnalyticsPage() {
   const [selectedFarmId, setSelectedFarmId] = useState('');
   const [selectedScenarioId, setSelectedScenarioId] = useState('scenario_01_normal');
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState('');
   const [latestBench, setLatestBench] = useState<BenchmarkResult | null>(null);
 
   const { data: farms = [] } = useQuery({
@@ -70,6 +73,7 @@ export default function AnalyticsPage() {
 
   async function runBenchmark() {
     if (!farmId) return;
+    setError('');
     setRunning(true);
     try {
       const res = await apiFetch<BenchmarkResult>('/api/benchmarks/run', {
@@ -82,12 +86,18 @@ export default function AnalyticsPage() {
       });
       setLatestBench(res);
       qc.invalidateQueries({ queryKey: ['benchmarks'] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Benchmark execution failed');
     } finally {
       setRunning(false);
     }
   }
 
   const displayed = latestBench || history[0]?.results || null;
+  const chartData = (displayed?.aggregated || []).map((row) => ({
+    ...row,
+    strategy_label: formatAlgorithm(row.algorithm),
+  }));
 
   return (
     <div className="space-y-5">
@@ -95,10 +105,12 @@ export default function AnalyticsPage() {
         <div>
           <h1 className="text-lg font-semibold">Research Analytics &amp; Baseline Benchmarks</h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Multi-seed comparative evaluation: Baseline A (Fixed Schedule) vs Baseline B (Threshold) vs Method C (Apollo AgriNexus)
+            Multi-seed comparison: Fixed Schedule (Baseline A) vs Soil Threshold (Baseline B) vs Apollo AgriNexus (Method C)
           </p>
         </div>
       </div>
+
+      {error && <AlertBanner variant="error">{error}</AlertBanner>}
 
       {/* Benchmark Launcher */}
       <div className="panel p-4 flex flex-wrap items-end gap-3 text-xs">
@@ -114,8 +126,8 @@ export default function AnalyticsPage() {
             ))}
           </select>
         </div>
-        <div className="flex-1 min-w-[240px]">
-          <label className="block font-medium mb-1">Canonical Test Scenario (20 Scenarios)</label>
+        <div className="flex-1 min-w-[220px]">
+          <label className="block font-medium mb-1">Test Scenario ({scenarios.length} Scenarios)</label>
           <select
             value={selectedScenarioId}
             onChange={(e) => setSelectedScenarioId(e.target.value)}
@@ -158,14 +170,14 @@ export default function AnalyticsPage() {
               <tbody>
                 {displayed.aggregated.map((row) => (
                   <tr key={row.algorithm} className="border-b border-[var(--border)] last:border-0">
-                    <td className="py-2 pr-3 font-semibold">{row.algorithm}</td>
-                    <td className="py-2 pr-3">{row.mean_water_consumed_l} L</td>
-                    <td className="py-2 pr-3">{row.mean_target_compliance_pct}%</td>
-                    <td className="py-2 pr-3">{row.mean_unnecessary_irrigation_ticks}</td>
-                    <td className="py-2 pr-3">{row.mean_missed_irrigation_ticks}</td>
-                    <td className="py-2 pr-3">{row.mean_critical_duration_min}</td>
-                    <td className="py-2 pr-3">{row.mean_reallocations}</td>
-                    <td className="py-2">{row.budget_violations}</td>
+                    <td className="py-2 pr-3 font-semibold">{formatAlgorithm(row.algorithm)}</td>
+                    <td className="py-2 pr-3 tabular-nums">{row.mean_water_consumed_l} L</td>
+                    <td className="py-2 pr-3 tabular-nums">{row.mean_target_compliance_pct}%</td>
+                    <td className="py-2 pr-3 tabular-nums">{row.mean_unnecessary_irrigation_ticks}</td>
+                    <td className="py-2 pr-3 tabular-nums">{row.mean_missed_irrigation_ticks}</td>
+                    <td className="py-2 pr-3 tabular-nums">{row.mean_critical_duration_min}</td>
+                    <td className="py-2 pr-3 tabular-nums">{row.mean_reallocations}</td>
+                    <td className="py-2 tabular-nums">{row.budget_violations}</td>
                   </tr>
                 ))}
               </tbody>
@@ -173,18 +185,22 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="panel p-4">
-            <h3 className="text-sm font-semibold mb-3">Visual Strategy Comparison</h3>
+            <h3 className="text-sm font-semibold mb-1">Visual Strategy Comparison (Dual Axis: Litres vs % / Ticks)</h3>
+            <p className="text-[11px] text-[var(--text-muted)] mb-3">
+              Left axis displays mean water consumed (L); right axis displays moisture target compliance (%) and missed need ticks.
+            </p>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={displayed.aggregated}>
+                <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                  <XAxis dataKey="algorithm" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="strategy_label" tick={{ fontSize: 11 }} />
+                  <YAxis yAxisId="left" tick={{ fontSize: 11 }} label={{ value: 'Litres (L)', angle: -90, position: 'insideLeft', fontSize: 10 }} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} label={{ value: '% / Ticks', angle: 90, position: 'insideRight', fontSize: 10 }} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="mean_water_consumed_l" name="Water Consumed (L)" fill="#2e7d32" />
-                  <Bar dataKey="mean_target_compliance_pct" name="Target Compliance (%)" fill="#0284c7" />
-                  <Bar dataKey="mean_missed_irrigation_ticks" name="Missed Irrigation Ticks" fill="#dc2626" />
+                  <Bar yAxisId="left" dataKey="mean_water_consumed_l" name="Water Consumed (L)" fill="#2e7d32" />
+                  <Bar yAxisId="right" dataKey="mean_target_compliance_pct" name="Target Compliance (%)" fill="#0284c7" />
+                  <Bar yAxisId="right" dataKey="mean_missed_irrigation_ticks" name="Missed Irrigation Ticks" fill="#dc2626" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -200,7 +216,7 @@ export default function AnalyticsPage() {
             <div key={s.id} className="panel-muted p-2.5">
               <div className="font-semibold">{s.name}</div>
               <div className="text-[var(--text-muted)]">{s.description}</div>
-              <div className="mt-1 text-[11px]">Expected: {s.expected}</div>
+              <div className="mt-1 text-[11px] text-agri-700 dark:text-agri-300">Expected: {s.expected}</div>
             </div>
           ))}
         </div>

@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import { AlertBanner } from '@/components/ui/AlertBanner';
 import { apiFetch } from '@/lib/api';
+import { formatAlgorithm, formatCrop, formatSoil } from '@/lib/formatters';
 import { useAuthStore } from '@/stores/authStore';
 import type { Farm, FarmBundle, SimulationJob } from '@/types/agrinexus';
 
@@ -278,10 +280,10 @@ export default function NewJobWizardPage() {
                     {bundle.fields.map((fld) => (
                       <tr key={fld.id} className="border-b border-[var(--border)] last:border-0">
                         <td className="py-1.5 font-medium">{fld.name}</td>
-                        <td className="py-1.5">{fld.area_m2}</td>
-                        <td className="py-1.5">{fld.crop_type}</td>
-                        <td className="py-1.5">{fld.soil_type}</td>
-                        <td className="py-1.5">{(fld.initial_vwc * 100).toFixed(1)}%</td>
+                        <td className="py-1.5 tabular-nums">{fld.area_m2}</td>
+                        <td className="py-1.5">{formatCrop(fld.crop_type)}</td>
+                        <td className="py-1.5">{formatSoil(fld.soil_type)}</td>
+                        <td className="py-1.5 tabular-nums">{(fld.initial_vwc * 100).toFixed(1)}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -580,17 +582,33 @@ export default function NewJobWizardPage() {
           </div>
 
           {scarcityWarning && (
-            <div className="flex items-start gap-2 rounded border border-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 text-amber-800 dark:text-amber-200">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <AlertBanner variant="warning">
+              <strong>Water Budget Scarcity Notice:</strong> The configured {waterBudget} L budget is below the estimated {durationDays}-day multi-field demand (~{recommendedBudget} L for {totalArea.toFixed(0)} m²). Priority-based constrained allocation will govern water distribution.
+            </AlertBanner>
+          )}
+
+          {bundle && (
+            <div className="panel-muted p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
               <div>
-                <strong>Water Budget Scarcity Notice:</strong> The configured {waterBudget} L budget is below the estimated {durationDays}-day multi-field demand (~{recommendedBudget} L for {totalArea.toFixed(0)} m²). Priority-based constrained allocation will govern water distribution.
+                <div className="text-[var(--text-muted)]">Selected Farm</div>
+                <div className="font-semibold truncate">{bundle.farm.name}</div>
+              </div>
+              <div>
+                <div className="text-[var(--text-muted)]">Zones &amp; Faults</div>
+                <div className="font-semibold">{bundle.fields.length} zones · {faults.length} faults</div>
+              </div>
+              <div>
+                <div className="text-[var(--text-muted)]">Strategy</div>
+                <div className="font-semibold truncate">{formatAlgorithm(algorithm)}</div>
+              </div>
+              <div>
+                <div className="text-[var(--text-muted)]">Schedule Window</div>
+                <div className="font-semibold">{durationDays}d · {tickMinutes}m ticks · {waterBudget} L</div>
               </div>
             </div>
           )}
 
-          {error && (
-            <div className="rounded border border-red-400 bg-red-50 p-3 text-red-700">{error}</div>
-          )}
+          {error && <AlertBanner variant="error">{error}</AlertBanner>}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <button

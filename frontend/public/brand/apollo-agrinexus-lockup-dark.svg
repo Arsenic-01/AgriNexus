@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 48" fill="none">
+  <defs>
+    <mask id="aa-cut-lockup-dark" maskUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#ffffff" />
+      <path d="M9.5 36.2 Q31.5 49.4 54.5 30.2" stroke="#000000" stroke-width="8.4" stroke-linecap="round" fill="none" />
+      <path d="M12.5 46.8 Q34.0 58.2 51.8 41.2" stroke="#000000" stroke-width="8.0" stroke-linecap="round" fill="none" />
+    </mask>
+  </defs>
+  <g transform="translate(4 4) scale(0.625)">
+    <rect width="64" height="64" rx="14" fill="#1c3d20" stroke="#2e6333" stroke-width="1.5" />
+    <path
+      mask="url(#aa-cut-lockup-dark)"
+      d="M30.7 13.6 Q32 11.1 33.3 13.6 L48.6 47.4 Q49.1 48.5 47.9 48.5 L40.1 48.5 Q39.2 48.5 38.8 47.5 L32.8 33.5 Q32 31.6 31.2 33.5 L25.2 47.5 Q24.8 48.5 23.9 48.5 L16.1 48.5 Q14.9 48.5 15.4 47.4 Z"
+      fill="#ffffff"
+    />
+    <path d="M9.5 36.2 Q31.5 49.4 54.5 30.2" stroke="#76cb89" stroke-width="4.4" stroke-linecap="round" fill="none" />
+    <path d="M12.5 46.8 Q34.0 58.2 51.8 41.2" stroke="#76cb89" stroke-width="4.2" stroke-linecap="round" fill="none" />
+  </g>
+  <text
+    x="56"
+    y="30"
+    font-family="Inter, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    font-size="20"
+    font-weight="600"
+    letter-spacing="-0.02em"
+    fill="#e8efe9"
+  >Apollo AgriNexus</text>
+</svg>

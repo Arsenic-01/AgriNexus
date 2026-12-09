@@ -28,15 +28,16 @@ turbo/
 *.sqlite3
 
 # Generated ML / Report outputs (keep directory markers)
-backend/artifacts/models/*.pkl
-backend/artifacts/models/*.pt
-backend/artifacts/reports/*.png
-backend/artifacts/reports/*.pdf
-backend/datasets/generated/*.csv
-backend/datasets/generated/*.parquet
+/backend/artifacts/models/*.pkl
+/backend/artifacts/models/*.pt
+/backend/datasets/generated/*.csv
+/backend/datasets/generated/*.parquet
 
 # IDE & OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+/backend/artifacts/reports
+
+/docs/audit/*

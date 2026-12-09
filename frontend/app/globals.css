@@ -24,6 +24,7 @@
   --border: #d8dfd4;
   --text: #172118;
   --text-muted: #526254;
+  --focus-ring: #2e6333;
 }
 
 .dark {
@@ -33,12 +34,28 @@
   --border: #2c392e;
   --text: #e8efe9;
   --text-muted: #98a89a;
+  --focus-ring: #4ade80;
 }
 
 body {
   background-color: var(--bg);
   color: var(--text);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .panel {

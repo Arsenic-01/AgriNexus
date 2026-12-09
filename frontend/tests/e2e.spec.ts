@@ -11,9 +11,29 @@ test.describe('Apollo AgriNexus End-to-End Workflow', () => {
       }
     });
 
-    // 1. User authentication
+    // 1. User authentication (empty ordinary form, mode link switch, visibility toggle, sign in)
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Sign In' }).last().click();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.getByLabel('Email address', { exact: true })).toHaveValue('');
+    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
+
+    // Verify registration mode switch & back
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+    await expect(page.getByLabel('Name', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+
+    // Fill credentials and verify password visibility control
+    await page.getByLabel('Email address', { exact: true }).fill('demo@agrinexus.local');
+    const pwInput = page.getByLabel('Password', { exact: true });
+    await pwInput.fill('AgriNexus2026!');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(pwInput).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Hide password' }).click();
+    await expect(pwInput).toHaveAttribute('type', 'password');
+
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByText('Operational Overview')).toBeVisible({ timeout: 15000 });
 
     // 2. Navigate to job wizard

@@ -18,8 +18,12 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { FarmTwin3D } from '@/components/digital-twin/FarmTwin3D';
+import { AlertBanner } from '@/components/ui/AlertBanner';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { API_BASE_URL, apiFetch, getJobStreamUrl } from '@/lib/api';
+import { formatAlgorithm, formatCrop, formatSoil } from '@/lib/formatters';
 import { useAuthStore } from '@/stores/authStore';
 import type { LiveSimulationState, SimulationJob } from '@/types/agrinexus';
 
@@ -60,6 +64,7 @@ export default function JobDetailPage() {
   const [streamLive, setStreamLive] = useState<LiveSimulationState | null>(null);
   const [speed, setSpeed] = useState(8);
   const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
 
@@ -110,6 +115,7 @@ export default function JobDetailPage() {
   }, [id, token, refetchJob, refetchResults, qc]);
 
   async function action(path: string, method = 'POST', body?: unknown) {
+    setActionError('');
     setBusy(true);
     try {
       const res = await apiFetch<LiveSimulationState>(`/api/jobs/${id}${path}`, {
@@ -119,6 +125,8 @@ export default function JobDetailPage() {
       if (res && res.fields) setStreamLive(res);
       await refetchJob();
       if (path.includes('fast_mode=true')) await refetchResults();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Job action failed');
     } finally {
       setBusy(false);
     }
@@ -171,6 +179,7 @@ export default function JobDetailPage() {
   return (
     <div className="space-y-5">
       {/* Header & Execution Controls */}
+      {actionError && <AlertBanner variant="error">{actionError}</AlertBanner>}
       <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -223,17 +232,13 @@ export default function JobDetailPage() {
                 )}
               </>
             )}
-            <span className="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium">
-              {status}
-            </span>
-            <span className="rounded border border-[var(--border)] px-2 py-0.5 text-xs">
-              Outcome: {live?.research_outcome || job?.research_outcome}
-            </span>
+            <StatusBadge status={status} />
+            <StatusBadge status={live?.research_outcome || job?.research_outcome || 'Not Evaluated'} />
           </div>
           <div className="mt-1 text-xs text-[var(--text-muted)]">
             Sim Time: <strong>{live?.current_sim_time?.slice(0, 19).replace('T', ' ')}</strong> · Tick{' '}
             <strong>{live?.current_tick ?? 0}</strong> / {live?.total_ticks ?? job?.total_ticks ?? 0} (
-            {live?.progress_pct ?? 0}%) · Algorithm: <strong>{job?.algorithm}</strong>
+            {live?.progress_pct ?? 0}%) · Strategy: <strong>{job?.algorithm ? formatAlgorithm(job.algorithm) : '—'}</strong>
           </div>
         </div>
 
@@ -413,7 +418,10 @@ export default function JobDetailPage() {
       {results && (
         <div className="space-y-5 pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Completed Job Research Report</h2>
+            <div className="flex items-center gap-2">
+              <BrandLogo variant="symbol" size="sm" />
+              <h2 className="text-base font-semibold">Completed Job Research Report</h2>
+            </div>
             <div className="flex gap-2 text-xs">
               <button
                 type="button"
@@ -480,13 +488,13 @@ export default function JobDetailPage() {
                 {results.field_summaries.map((fs) => (
                   <tr key={fs.field_id} className="border-b border-[var(--border)] last:border-0">
                     <td className="py-2 pr-3 font-medium">{fs.field_name}</td>
-                    <td className="py-2 pr-3">{fs.crop_type} / {fs.soil_type}</td>
-                    <td className="py-2 pr-3">{fs.irrigation_events}</td>
-                    <td className="py-2 pr-3">{fs.water_consumed_l} L</td>
-                    <td className="py-2 pr-3">{fs.unmet_demand_l} L</td>
-                    <td className="py-2 pr-3">{fs.sensor_faults}</td>
-                    <td className="py-2 pr-3">{fs.coverage_pct}% ({fs.unique_covered_area_m2} m²)</td>
-                    <td className="py-2">{fs.target_compliance_pct}%</td>
+                    <td className="py-2 pr-3">{formatCrop(fs.crop_type)} / {formatSoil(fs.soil_type)}</td>
+                    <td className="py-2 pr-3 tabular-nums">{fs.irrigation_events}</td>
+                    <td className="py-2 pr-3 tabular-nums">{fs.water_consumed_l} L</td>
+                    <td className="py-2 pr-3 tabular-nums">{fs.unmet_demand_l} L</td>
+                    <td className="py-2 pr-3 tabular-nums">{fs.sensor_faults}</td>
+                    <td className="py-2 pr-3 tabular-nums">{fs.coverage_pct}% ({fs.unique_covered_area_m2} m²)</td>
+                    <td className="py-2 tabular-nums">{fs.target_compliance_pct}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -508,18 +516,30 @@ export default function JobDetailPage() {
 function AuthenticatedPlotImage({ jobId, plotKey }: { jobId: string; plotKey: string }) {
   const token = useAuthStore((s) => s.token);
   const [src, setSrc] = useState<string>('');
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let objectUrl = '';
     fetch(`${API_BASE_URL}/api/jobs/${jobId}/plots/${plotKey}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((r) => (r.ok ? r.blob() : null))
       .then((blob) => {
-        if (active && blob) setSrc(URL.createObjectURL(blob));
+        if (!active) return;
+        if (blob) {
+          objectUrl = URL.createObjectURL(blob);
+          setSrc(objectUrl);
+        } else {
+          setFailed(true);
+        }
+      })
+      .catch(() => {
+        if (active) setFailed(true);
       });
     return () => {
       active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [jobId, plotKey, token]);
 
@@ -529,6 +549,10 @@ function AuthenticatedPlotImage({ jobId, plotKey }: { jobId: string; plotKey: st
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={plotKey} className="w-full rounded border border-[var(--border)]" />
+      ) : failed ? (
+        <div className="h-48 flex items-center justify-center text-xs text-[var(--text-muted)]">
+          Plot preview unavailable
+        </div>
       ) : (
         <div className="h-48 flex items-center justify-center text-xs text-[var(--text-muted)]">
           Loading plot...

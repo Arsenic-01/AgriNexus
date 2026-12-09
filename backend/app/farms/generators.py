@@ -153,7 +153,7 @@ def build_sample_farm(owner_id: str, farm_id: str | None = None) -> dict[str, An
         ("HUM-01", "humidity", 12.0, 24.0, None, 58.0),
         ("RAIN-01", "rainfall", 12.0, 28.0, None, 0.0),
         ("WIND-01", "wind_speed", 12.0, 32.0, None, 2.5),
-        ("FLOW-01", "water_flow", 14.0, 45.0, None, 0.0),
+        ("FLOW-01", "water_flow", 14.5, 48.5, None, 0.0),
         ("TANK-01", "tank_level", 8.0, 45.0, tank_id, 1000.0),
     ]
     for s_name, stype, sx, sy, tid, init_val in farm_sensors:
@@ -288,7 +288,7 @@ def _build_curated_farm(
         ("HUM-01", "humidity", 11.0, 20.0, None, 57.0),
         ("RAIN-01", "rainfall", 11.0, 24.0, None, 0.0),
         ("WIND-01", "wind_speed", 11.0, 28.0, None, 2.4),
-        ("FLOW-01", "water_flow", tx + 5.0, ty, None, 0.0),
+        ("FLOW-01", "water_flow", tx + 6.0, ty + 4.5, None, 0.0),
         ("TANK-01", "tank_level", tx, ty, tank_id, init_l),
     ]:
         sensors.append({
@@ -560,7 +560,7 @@ def build_random_farm(
         ("HUM-01", "humidity", 9.0, 16.0, None, 55.0),
         ("RAIN-01", "rainfall", 9.0, 20.0, None, 0.0),
         ("WIND-01", "wind_speed", 9.0, 24.0, None, 2.5),
-        ("FLOW-01", "water_flow", 12.0, round(farm_l * 0.5, 2), None, 0.0),
+        ("FLOW-01", "water_flow", 13.5, round(farm_l * 0.5 + 4.5, 2), None, 0.0),
         ("TANK-01", "tank_level", 8.0, round(farm_l * 0.5, 2), tank_id, 1500.0),
     ]:
         sensors.append({

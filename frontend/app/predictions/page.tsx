@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
+import { AlertBanner } from '@/components/ui/AlertBanner';
 import { apiFetch } from '@/lib/api';
 
 interface MLResponse {
@@ -33,17 +34,24 @@ interface MLResponse {
 export default function PredictionsPage() {
   const qc = useQueryClient();
   const [training, setTraining] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error: loadError } = useQuery({
     queryKey: ['ml-models'],
     queryFn: () => apiFetch<MLResponse>('/api/ml/models'),
   });
 
   async function handleTrain() {
+    setError('');
+    setMessage('');
     setTraining(true);
     try {
       await apiFetch('/api/ml/train', { method: 'POST' });
       await qc.invalidateQueries({ queryKey: ['ml-models'] });
+      setMessage('All Scikit-learn and PyTorch GRU models retrained and evaluated.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Model training failed');
     } finally {
       setTraining(false);
     }
@@ -53,7 +61,7 @@ export default function PredictionsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold">ML &amp; PyTorch Deep Learning Pipeline</h1>
+          <h1 className="text-lg font-semibold">ML &amp; PyTorch Forecasting Models</h1>
           <p className="text-xs text-[var(--text-muted)]">
             Expected-range regression, sensor validity classification, PyTorch GRU soil moisture forecasting, and weather ablation
           </p>
@@ -68,27 +76,35 @@ export default function PredictionsPage() {
         </button>
       </div>
 
+      {error && <AlertBanner variant="error">{error}</AlertBanner>}
+      {loadError && (
+        <AlertBanner variant="error">
+          Failed to load model registry: {loadError instanceof Error ? loadError.message : 'Backend unavailable'}
+        </AlertBanner>
+      )}
+      {message && <AlertBanner variant="success">{message}</AlertBanner>}
+
       {isLoading || !data ? (
-        <div className="text-xs text-[var(--text-muted)]">Loading model registry...</div>
+        <div className="panel p-6 text-xs text-[var(--text-muted)]">Loading model registry...</div>
       ) : (
         <div className="space-y-4 text-xs">
           <div className="panel p-4 flex flex-wrap gap-6">
             <div>
               <div className="text-[var(--text-muted)]">Pipeline Status</div>
-              <div className="font-semibold text-sm">{data.manifest.status}</div>
+              <div className="font-semibold text-sm capitalize">{data.manifest.status.replaceAll('_', ' ')}</div>
             </div>
             {Object.entries(data.active_versions).map(([k, v]) => (
               <div key={k}>
-                <div className="text-[var(--text-muted)]">{k}</div>
+                <div className="text-[var(--text-muted)] capitalize">{k.replaceAll('_', ' ')}</div>
                 <div className="font-mono font-semibold">{v}</div>
               </div>
             ))}
           </div>
 
           {!data.is_trained && (
-            <div className="panel-muted p-4 text-amber-800 dark:text-amber-200">
+            <AlertBanner variant="warning">
               Trained model artifacts not found yet — deterministic physics-informed fallbacks are active. Click &quot;Train &amp; Evaluate All Models&quot; above to run synthetic dataset generation and Scikit-learn + PyTorch GRU training.
-            </div>
+            </AlertBanner>
           )}
 
           {data.manifest.metrics?.expected_range && (
@@ -111,11 +127,11 @@ export default function PredictionsPage() {
                   {Object.entries(data.manifest.metrics.expected_range.candidates).map(([name, m]) => (
                     <tr key={name} className="border-b border-[var(--border)] last:border-0">
                       <td className="py-1.5 pr-3 font-medium">{name}</td>
-                      <td className="py-1.5 pr-3">{m.mae}</td>
-                      <td className="py-1.5 pr-3">{m.rmse}</td>
-                      <td className="py-1.5 pr-3">{m.r2}</td>
-                      <td className="py-1.5 pr-3">{m.interval_coverage}</td>
-                      <td className="py-1.5">{m.avg_interval_width}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{m.mae}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{m.rmse}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{m.r2}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{m.interval_coverage}</td>
+                      <td className="py-1.5 tabular-nums">{m.avg_interval_width}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -144,12 +160,12 @@ export default function PredictionsPage() {
                   {Object.entries(data.manifest.metrics.sensor_validity.candidates).map(([name, m]) => (
                     <tr key={name} className="border-b border-[var(--border)] last:border-0">
                       <td className="py-1.5 pr-3 font-medium">{name}</td>
-                      <td className="py-1.5 pr-3">{String(m.accuracy)}</td>
-                      <td className="py-1.5 pr-3">{String(m.precision_fault)}</td>
-                      <td className="py-1.5 pr-3">{String(m.recall_fault)}</td>
-                      <td className="py-1.5 pr-3">{String(m.f1_fault)}</td>
-                      <td className="py-1.5 pr-3">{String(m.fpr)}</td>
-                      <td className="py-1.5">{String(m.fnr)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{String(m.accuracy)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{String(m.precision_fault)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{String(m.recall_fault)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{String(m.f1_fault)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{String(m.fpr)}</td>
+                      <td className="py-1.5 tabular-nums">{String(m.fnr)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -175,9 +191,9 @@ export default function PredictionsPage() {
                   {Object.entries(data.manifest.metrics.soil_moisture_forecast.candidates).map(([name, m]) => (
                     <tr key={name} className="border-b border-[var(--border)] last:border-0">
                       <td className="py-1.5 pr-3 font-medium">{name}</td>
-                      <td className="py-1.5 pr-3">{m.mae}</td>
-                      <td className="py-1.5 pr-3">{m.rmse}</td>
-                      <td className="py-1.5">{m.r2}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{m.mae}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{m.rmse}</td>
+                      <td className="py-1.5 tabular-nums">{m.r2}</td>
                     </tr>
                   ))}
                 </tbody>

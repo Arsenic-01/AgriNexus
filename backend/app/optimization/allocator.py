@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Any
 
 import numpy as np
@@ -268,13 +269,16 @@ def optimize_water_allocations(
 
     results: list[AllocationCandidate] = []
     remaining_flow = remaining_pump_capacity_l_min
+    # Clamp rounded per-field allocations to the 0.001 L budget ceiling so multi-field rounding never overdraws the ledger
+    remaining_budget_l = math.floor(budget * 1000.0 + 1e-9) / 1000.0
     for c, vol in zip(flow_admitted, allocs):
-        vol_r = round(float(vol), 3)
+        vol_r = min(remaining_budget_l, round(float(vol), 3))
         if vol_r < min_allocation_liters:
             continue
         flow = round(min(c.availability.total_active_flow_l_min, remaining_flow), 2)
         if flow <= 0:
             continue
+        remaining_budget_l = round(max(0.0, remaining_budget_l - vol_r), 3)
         remaining_flow = max(0.0, remaining_flow - flow)
         duration_min = round(vol_r / flow, 2)
         results.append(
